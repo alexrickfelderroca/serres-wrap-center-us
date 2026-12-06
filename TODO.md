@@ -9,24 +9,24 @@ site picks it up — for most of these, that is the only change needed.
 
 ---
 
-## 1. Blocking — the site cannot convert without these
+## 1. Contact — the studio is OPEN (owner, 2026-12-06)
 
-| # | Item | Where to fill it | What it unblocks |
+The owner said *"ya estamos abiertos"*: every "opens November 13 / line opens in
+October / nothing leaves your browser" sentence was switched to the open state by
+`_build/us/60-now-open.js`, and the phone and form inbox below are live.
+
+| # | Item | State | Where |
 |---|---|---|---|
-| 1 | **US phone number** (E.164 + display) | `assets/business.js` → `phoneE164`, `phoneDisplay` | `tel:` links, sticky mobile bar Call button, `telephone` in every JSON-LD block |
-| 2 | **SMS number** (usually the same) | `assets/business.js` → `smsE164` | sticky mobile bar Text button |
-| 3 | **WhatsApp number** (digits only, no `+`) | `assets/business.js` → `whatsappDigits` | WhatsApp button **and the entire quote form** — its delivery is WhatsApp prefill, so with no number the form cannot send |
-| 4 | **E-mail address** — confirm `info@serreswrapcenter.com` once the domain is live | `assets/business.js` → `email` | footer, JSON-LD `email`, form reply-to |
+| 1 | **Studio phone** | **LIVE** — `+34 669 81 45 24`. Given as "669814524", a Spanish mobile — Spanish country code **confirmed by the owner** (2026-12-06). Say if a US number replaces it later (one line). Shows in the footer of every page, the contact page, the mobile Call bar and every JSON-LD `telephone` | `assets/business.js` → `phoneE164`, `phoneDisplay` |
+| 2 | **Quote form → e-mail** | **LIVE, needs ONE click.** Every quote form posts to FormSubmit (formsubmit.co, no account), which e-mails **serres.detailing@gmail.com**. The **first** real submission after deploy makes FormSubmit send an *"Activate form"* e-mail to that inbox — **click it**, or nothing is delivered (the form then shows "That did not go through" plus the phone, never a fake "Sent"). Optional afterwards: swap the address in `formEndpoint` for the random alias FormSubmit gives you, so the inbox is not in the page source | `assets/business.js` → `formEmail`, `formEndpoint` |
+| 3 | **SMS** | Off. Texting a Spanish mobile from the US is an international SMS | `assets/business.js` → `smsE164` |
+| 4 | **WhatsApp** | Off — the owner asked for the phone only. If that number has WhatsApp, fill `whatsappDigits` = `34669814524` and the WhatsApp buttons appear | `assets/business.js` → `whatsappDigits` |
+| 4b | **Public contact e-mail** | Not published — the owner asked only for the form to arrive there. Filling `email` adds it to the footer and JSON-LD | `assets/business.js` → `email` |
+| 4c | **Street address** | Still unpublished. The site now says "Boca Raton — Pompano Beach area" and "call the studio for directions" — section 2 below is still to do | see section 2 |
+| 4d | **`/reserve` (Founders Club)** | Untouched apart from its form copy (the form now really sends). Its banner still says "Not open yet · opens November 2" — the page is unlinked and out of the sitemap, so nobody lands on it, but decide its fate before linking it | `reserve/index.html` |
+| 4e | **Privacy page** | Section 03 and the processor list now name FormSubmit + Gmail, dated December 2026. Pre-existing and unchanged: section 07 still says the site is hosted on GitHub Pages, but the live site is on Hostinger. Both go to the attorney review (section 4) | `privacy/index.html` |
 
-> **You chose to hide all contact details until October.** That is what ships today:
-> no call, text or WhatsApp button appears anywhere, and the quote form shows a truthful
-> "the direct line opens in October, the studio opens November 13" state instead of a
-> fake confirmation. Fill items 1–4 and all of it turns on from one file.
->
-> If you would rather the form worked **before** the US number exists, the quickest
-> alternative is a free Formspree endpoint — say the word and it is a 10-minute change.
-
-## 2. October 2026 — the address drop
+## 2. The address drop (was "October 2026" — still pending)
 
 | # | Item | Where |
 |---|---|---|

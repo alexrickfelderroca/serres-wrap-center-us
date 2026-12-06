@@ -9,6 +9,14 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 
+/* 2026-12-06: the US studio's own line is a Spanish mobile (+34, owner's number,
+   assets/business.js). It is blanked out of each line before the +34 terms run, so
+   those terms still catch any OTHER +34 number. The Barcelona studio's number gets a
+   term of its own, so it can never ride in under the allowance. */
+const BIZ = require(path.join(ROOT, 'assets', 'business.js'));
+const OWN_PHONE = [BIZ.phoneE164, BIZ.phoneDisplay, BIZ.whatsappDigits && 'wa.me/' + BIZ.whatsappDigits].filter(Boolean);
+const withoutOwnPhone = (l) => OWN_PHONE.reduce((s, p) => s.split(p).join(''), l);
+
 const TERMS = [
   /* "Barcelona" is INFORMATIONAL on the US site, not forbidden. The spec sells the
      Barcelona track record on purpose (section 1 positioning, 6.1.5 "Proven in Barcelona",
@@ -17,7 +25,8 @@ const TERMS = [
   { name: 'Barcelona (heritage — allowed, informational)', re: /Barcelona/g, info: true },
   { name: 'Sant Cugat', re: /Sant Cugat/g },
   { name: 'Vallès / Valles', re: /Vall[eè]s/g },
-  { name: '+34', re: /\+34/g },
+  { name: '+34 (other than the studio line in business.js)', re: /\+34/g, pre: withoutOwnPhone },
+  { name: 'Barcelona studio phone 649 66 33 80', re: /649[\s.-]?66[\s.-]?33[\s.-]?80|649663380/g },
   { name: '08174', re: /08174/g },
   { name: 'Can Fatjó', re: /Can Fatj/g },
   { name: 'España / Spain', re: /Espa[ñn]a|\bSpain\b/g },
@@ -41,8 +50,8 @@ const TERMS = [
   { name: 'aggregateRating / reviewCount', re: /aggregateRating|reviewCount/g },
   { name: 'cuanto-cuesta / limpieza-tapiceria / ppf-o-ceramico (old slugs)', re: /cuanto-cuesta|limpieza-tapiceria|ppf-o-ceramico/g },
   { name: '{{PRICE / tokens', re: /\{\{[A-Z_]+[:}]/g },
-  { name: 'wa.me/34', re: /wa\.me\/34/g },
-  { name: 'tel:+34', re: /tel:\+34/g },
+  { name: 'wa.me/34', re: /wa\.me\/34/g, pre: withoutOwnPhone },
+  { name: 'tel:+34', re: /tel:\+34/g, pre: withoutOwnPhone },
 ];
 /* Files that legitimately contain the forbidden terms and are never served as content:
      CLAUDE.md / TODO.md / the spec  — they DOCUMENT the terms (e.g. "never reuse G-1K6FYZ99GN")
@@ -60,7 +69,7 @@ for (const t of TERMS) {
   for (const f of files) {
     const lines = fs.readFileSync(f, 'utf8').split(/\r?\n/);
     lines.forEach((l, i) => {
-      const n = (l.match(t.re) || []).length; if (!n) return;
+      const n = ((t.pre ? t.pre(l) : l).match(t.re) || []).length; if (!n) return;
       /* A term can carry its own lineFilter: return false to ALLOW the line.
          The loop used to ignore it and apply a narrower hardcoded regex, so the
          JSON-LD sameAs array elements and the deliberate footer link to the Barcelona

@@ -17,9 +17,10 @@
   B.legalName = null;                 // TODO(owner): US registered entity name for /terms + JSON-LD legalName
 
   /* ---------------------------------------------------------------- location */
-  // TODO(owner) Oct 2026: replace with the real street address + ZIP.
-  B.addressLine  = 'Boca Raton — Pompano Beach area · exact location announced October 2026';
-  B.streetAddress = null;             // TODO(owner) Oct 2026
+  /* The studio is open (owner, 2026-12-06) but the street address is still not
+     published, so this names the area only. TODO(owner): street address + ZIP. */
+  B.addressLine  = 'Boca Raton — Pompano Beach area';
+  B.streetAddress = null;             // TODO(owner)
   B.city         = 'Boca Raton';
   B.region       = 'FL';
   B.regionName   = 'Florida';
@@ -36,11 +37,25 @@
   B.areaServed = ['Boca Raton', 'Delray Beach', 'Pompano Beach', 'Deerfield Beach', 'Fort Lauderdale'];
 
   /* ----------------------------------------------------------------- contact */
-  B.phoneE164   = null;               // TODO(owner): US number, e.g. "+15615550123"
-  B.phoneDisplay = null;              // TODO(owner): e.g. "(561) 555-0123"
-  B.smsE164     = null;               // TODO(owner): usually the same as phoneE164
-  B.whatsappDigits = null;            // TODO(owner): digits only, no "+", e.g. "15615550123"
-  B.email       = null;               // TODO(owner): confirm info@serreswrap.com once the domain is live
+  /* Studio line given by the owner on 2026-12-06 as "669814524" — a Spanish mobile;
+     the Spanish country code was CONFIRMED by the owner the same day. It is NOT the
+     Barcelona studio's number, which must never appear on this site
+     (_build/count-terms.js fails the build if it does).
+     TODO(owner): say whether a US number replaces it later. */
+  B.phoneE164   = '+34669814524';
+  B.phoneDisplay = '+34 669 81 45 24';
+  B.smsE164     = null;               // TODO(owner): texting a Spanish mobile from the US is an international SMS — left off
+  B.whatsappDigits = null;            // TODO(owner): digits only, no "+", e.g. "34669814524" — switches the WhatsApp buttons on
+  B.email       = null;               // public contact e-mail (footer, JSON-LD). Not published: the owner asked only for the form
+
+  /* Quote-form delivery (owner, 2026-12-06): every quote form on the site e-mails this
+     inbox through FormSubmit's AJAX endpoint (formsubmit.co — no account, no server of
+     ours). The FIRST submission makes FormSubmit send an "Activate form" e-mail to this
+     address; until someone clicks it, submissions are held and the form shows its
+     failure state. TODO(owner): activate it, then optionally swap the address in
+     formEndpoint for the random alias FormSubmit gives you, so the inbox is not in the page source. */
+  B.formEmail    = 'serres.detailing@gmail.com';
+  B.formEndpoint = B.formEmail ? 'https://formsubmit.co/ajax/' + B.formEmail : null;
 
   /* Instagram: this is the VERIFIED Barcelona account. The spec guesses
      instagram.com/serreswrap, which is unconfirmed — an unverified handle would
@@ -89,12 +104,13 @@
   B.SMS_LIVE      = !!B.smsE164;
   B.WHATSAPP_LIVE = !!B.whatsappDigits;
   B.EMAIL_LIVE    = !!B.email;
+  B.FORM_LIVE     = !!B.formEndpoint;
   B.MAP_PIN_LIVE  = !!(B.latitude && B.longitude);
   B.ANALYTICS_LIVE = !!B.ga4Id;
   B.PIXEL_LIVE    = !!B.pixelId;
   B.RESERVE_LIVE  = false;            // /reserve goes live Nov 2 2026 (spec §7)
   /* true when there is at least one way for a visitor to reach a human right now */
-  B.CONTACT_LIVE  = B.PHONE_LIVE || B.WHATSAPP_LIVE || B.EMAIL_LIVE;
+  B.CONTACT_LIVE  = B.PHONE_LIVE || B.WHATSAPP_LIVE || B.EMAIL_LIVE || B.FORM_LIVE;
 
   /* --------------------------------------------------------------- built hrefs */
   B.telHref = function () { return B.phoneE164 ? 'tel:' + B.phoneE164 : null; };

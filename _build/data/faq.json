@@ -160,12 +160,12 @@
   "style": "panel",
   "items": [
    {
-    "q": "Why is a Barcelona studio opening in Boca Raton?",
-    "a": "Because South Florida is harder on paint than Barcelona is: year-round UV, salt air, love bugs and rock chips off I-95. The protocol we built in Barcelona was designed for exactly that kind of punishment, so we are bringing it over intact instead of starting again. Same two films, same warranty terms: {{terms:warranty}}"
+    "q": "Why did a Barcelona studio open in Boca Raton?",
+    "a": "Because South Florida is harder on paint than Barcelona is: year-round UV, salt air, love bugs and rock chips off I-95. The protocol we built in Barcelona was designed for exactly that kind of punishment, so we brought it over intact instead of starting again. Same two films, same warranty terms: {{terms:warranty}}"
    },
    {
-    "q": "When does the Boca Raton studio open?",
-    "a": "In two stages. Detailing services open on {{business:openingSoftLabel}}, and the full paint protection film launch follows on {{business:openingFullLabel}}. The exact street address is announced in October 2026."
+    "q": "Is the Boca Raton studio open?",
+    "a": "Yes. Detailing opened first, on {{business:openingSoftLabel}}, followed by the full paint protection film launch. The studio is in the {{business:addressLine}}, {{business:hoursDisplay}}; call {{business:phoneDisplay}} for directions."
    },
    {
     "q": "What does the SERRES protocol actually change?",
@@ -181,12 +181,12 @@
     "a": "Use the quote form on this page: make, model, year, and the service you are after. Tell us the state of the paint and the finish you want and the first number lands close to the final one. We price it against the published list and answer with one exact figure, not a range. {{terms:fromMeaning}}"
    },
    {
-    "q": "Can I call, text or e-mail SERRES right now?",
-    "a": "Not yet. The Boca Raton studio publishes no phone number, WhatsApp or e-mail address until October 2026, so nothing on this site pretends to be a live line. Instagram is the one channel open today, and the quote form keeps your details ready to send the moment the direct line opens."
+    "q": "Can I call SERRES right now?",
+    "a": "Yes. The studio line is {{business:phoneDisplay}}, {{business:hoursDisplay}}. Rather write? The quote form on this page goes straight to the studio inbox."
    },
    {
-    "q": "Where is the studio, and when does it open?",
-    "a": "{{business:addressLine}}. The map on this page is a city-level pin, not the unit: the exact street address lands in October 2026 and this page changes the same day. Detailing starts {{business:openingSoftLabel}} and the full paint protection film launch follows {{business:openingFullLabel}}."
+    "q": "Where is the studio, and is it open?",
+    "a": "{{business:addressLine}}, open now, {{business:hoursDisplay}}. The map on this page is a city-level pin, not the unit: the street address is not published yet, so call {{business:phoneDisplay}} for directions."
    }
   ]
  },
@@ -194,8 +194,8 @@
   "style": "panel",
   "items": [
    {
-    "q": "When does SERRES Wrap Center open in Boca Raton?",
-    "a": "Detailing and paint correction start on {{business:openingSoftLabel}}. The full paint protection film launch follows on {{business:openingFullLabel}}. The exact studio location is announced in October 2026."
+    "q": "Is SERRES Wrap Center open in Boca Raton?",
+    "a": "Yes. The studio is open now in the {{business:addressLine}}, {{business:hoursDisplay}}: paint protection film, wraps, window tint, detailing and paint correction. Call {{business:phoneDisplay}} or send the quote form."
    },
    {
     "q": "How much does paint protection film cost?",
@@ -206,8 +206,8 @@
     "a": "{{terms:warranty}} The installation warranty covers lifting, bubbling or edge failure caused by the fit, and it is ours, not the film maker's."
    },
    {
-    "q": "Can I get a quote before you open?",
-    "a": "Yes. Send your make, model and the coverage you are after through the quote form and we come back with the exact number. {{terms:deposit}} The studio address and phone line go live in October 2026, so the form is the way in until then."
+    "q": "How do I get a quote?",
+    "a": "Send your make, model and the coverage you are after through the quote form and we come back with the exact number, or call the studio on {{business:phoneDisplay}}. {{terms:deposit}}"
    }
   ]
  },
@@ -220,7 +220,7 @@
    },
    {
     "q": "Where in Boca Raton is the studio, and how do I get there?",
-    "a": "The studio is in the Boca Raton to Pompano Beach area and the exact location is announced in October 2026, at which point it is published on this site. From the Town Center side it is Glades Road onto I-95 south; from Mizner Park it is Palmetto Park Road west to the same ramp; from north Boca it is Yamato Road. Federal Highway, US-1, runs the whole way parallel if you would rather stay off the interstate. {{terms:warranty}}"
+    "a": "The studio is in the Boca Raton to Pompano Beach area; call {{business:phoneDisplay}} for the exact address. From the Town Center side it is Glades Road onto I-95 south; from Mizner Park it is Palmetto Park Road west to the same ramp; from north Boca it is Yamato Road. Federal Highway, US-1, runs the whole way parallel if you would rather stay off the interstate. {{terms:warranty}}"
    }
   ]
  },
@@ -229,7 +229,7 @@
   "items": [
    {
     "q": "How far is SERRES from Delray Beach?",
-    "a": "The studio is one town south of Delray Beach, roughly 15 to 20 minutes depending on traffic. The simple route is Federal Highway out of downtown and straight on US-1; when the Avenue is stacked or the Intracoastal bridge is up, Linton Boulevard west to I-95 and south from the ramp is usually quicker. The exact street address is announced in October 2026, so treat the drive time as an estimate until then."
+    "a": "The studio is one town south of Delray Beach, roughly 15 to 20 minutes depending on traffic. The simple route is Federal Highway out of downtown and straight on US-1; when the Avenue is stacked or the Intracoastal bridge is up, Linton Boulevard west to I-95 and south from the ramp is usually quicker. The street address is not published yet, so treat the drive time as an estimate."
    },
    {
     "q": "How much is paint protection film in Delray Beach?",
@@ -255,7 +255,7 @@
   "items": [
    {
     "q": "How far is the studio from Pompano Beach?",
-    "a": "Closer than anywhere else we cover. The studio is in the Boca Raton and Pompano Beach area, so the run in is I-95 north from the Atlantic Boulevard or Copans Road ramp, or Federal Highway the whole way. The exact address and a measured drive time are published in October 2026."
+    "a": "Closer than anywhere else we cover. The studio is in the Boca Raton and Pompano Beach area, so the run in is I-95 north from the Atlantic Boulevard or Copans Road ramp, or Federal Highway the whole way. Call {{business:phoneDisplay}} for the exact address."
    },
    {
     "q": "Which PPF coverage suits a Pompano Beach car?",

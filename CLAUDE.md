@@ -70,8 +70,17 @@ node _build/regen.mjs --check    # fail if a region was hand-edited
 is null. **A null never becomes an invented value** — the flag hides the UI instead.
 Fill the value and the UI appears; nothing else changes.
 
-Right now every contact flag is false (owner's decision: no contact details published
-until October 2026), so no call / text / WhatsApp affordance renders anywhere.
+**State since 2026-12-06: the studio is OPEN.** `PHONE_LIVE` and `FORM_LIVE` are true
+(owner's line, a Spanish mobile — see `assets/business.js`); SMS, WhatsApp, public e-mail
+and the street address are still null. The pre-launch copy was flipped by
+`_build/us/60-now-open.js`. `count-terms.js` allows +34 only for the business.js phone and
+fails hard on the Barcelona studio's number.
+
+Quote-form delivery is **e-mail through FormSubmit** (`formEndpoint`, AJAX, no account):
+`assets/quote-form.js` treats only `success:"true"` as sent and otherwise shows a failure
+state with the phone. The endpoint must be activated once from the inbox after the first
+real submission (TODO.md §1). Never send a test submission to the real endpoint without the
+owner's OK — it e-mails the client. Mock `fetch` in the browser instead.
 
 ## Design system
 
@@ -159,7 +168,7 @@ GitHub is the repo mirror: `alexrickfelderroca/serres-wrap-center-us` (never
 | Next.js / Astro + Tailwind + Inter (§2.1) | A stack migration is the rebuild the owner rejected. Inter is a banned font. |
 | Navy `#0b1220` + electric blue `#2a78d6` (§5.1) | §5.2 asks to match the Barcelona feel; a blue-accent dark theme is the generic AI look. |
 | `/dev/components` Storybook route (§5.3) | There is no typed component library to keep honest — only partials. |
-| Serverless form handler (§2.1, §7.4) | Needs a host and a build step this site does not have. Quote form delivers via WhatsApp prefill instead. |
+| Serverless form handler (§2.1, §7.4) | Needs a host and a build step this site does not have. Quote form delivers by e-mail through FormSubmit instead (WhatsApp prefill is the fallback if the endpoint is ever nulled). |
 | `src/data/*.ts`, `npm run build && npm run lint` (§2.3) | No npm/TS here. The equivalent gates are the verify scripts above. |
 | Body Kits pages and pricing | The spec has no body-kit SKU at any tier. Source page kept at `_build/us/harvest/body-kits.html`. |
 | `/es` Spanish version (§6.13) | Spec itself defers it. Engine and dictionary are ready. |

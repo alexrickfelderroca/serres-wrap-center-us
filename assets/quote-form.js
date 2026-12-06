@@ -13,11 +13,14 @@
 
    Anti-spam (7.3): honeypot field + 3-second minimum fill timer. No CAPTCHA.
 
-   DELIVERY: the owner chose WhatsApp prefill — business.waHref(text).
-   WhatsApp is NOT live yet (business.whatsappDigits === null), so the form
-   does not pretend to send: it renders a truthful "nothing was sent" state
-   instead of a fabricated confirmation. No "we reply within 2 hours" copy
-   is shown while there is no channel that could honour it.
+   DELIVERY (owner, 2026-12-06): e-mail. The form POSTs to
+   business.formEndpoint (FormSubmit AJAX), which mails business.formEmail.
+   Only a JSON answer with success === "true" counts as sent; anything else
+   (network error, FormSubmit's "activate this form first" reply) shows a
+   failure state that keeps the visitor's input and offers the phone line.
+   If the e-mail endpoint is ever switched off but WhatsApp is live, the form
+   falls back to WhatsApp prefill — business.waHref(text). With no channel at
+   all it still renders the truthful "nothing was sent" state.
    ===================================================================== */
 (function () {
   "use strict";
@@ -25,9 +28,7 @@
   if (window.SERRES_QUOTE_FORM) return;
 
   var MIN_FILL_MS = 3000;
-  /* TODO(owner): business.js has no field for when the direct line switches on.
-     Until it does, this copy is the only place that date lives. */
-  var DIRECT_LINE_LABEL = 'October 2026';
+  var SEND_TIMEOUT_MS = 15000;
 
   function B() { return window.SERRES_BUSINESS || {}; }
   function P() { return window.SERRES_PRICING || null; }
@@ -96,7 +97,13 @@
   + '.us-qf-note p{margin:0;font-size:14.5px;line-height:1.65;color:var(--muted,#9a9aa3)}'
   + '.us-qf-note ul{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--muted,#9a9aa3)}'
   + '.us-qf-note a{color:var(--text,#f3f3f5);text-underline-offset:3px}'
+  /* the notice and the result state are injected as the form's first child; on the
+     pages whose form is a 2-column grid they must span the whole row, not one cell */
+  + '.us-qf>.us-qf-note{grid-column:1/-1}'
   + '.us-qf-state{margin-bottom:4px}'
+  + '.us-qf-state.us-qf-ok{border-left-color:#e6cf9a}'
+  + '.us-qf-state.us-qf-fail{border-left-color:#f0947f}'
+  + 'form.us-qf[aria-busy="true"] [type="submit"]{opacity:.6;cursor:progress}'
   + '.us-qf-state:focus{outline:2px solid var(--text,#f3f3f5);outline-offset:3px}'
   + '.us-qf-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}'
   + '.us-qf-ghost{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;cursor:pointer;'
@@ -352,7 +359,125 @@
       n.setAttribute('role', 'status');
       form.insertBefore(n, form.firstChild);
     }
+    n.className = 'us-qf-note us-qf-state';   // drop a previous ok / fail variant
     return n;
+  }
+
+  function phoneAction(b) {
+    var tel = (b.PHONE_LIVE && typeof b.telHref === 'function') ? b.telHref() : null;
+    if (!tel || !b.phoneDisplay) return '';
+    return '<a class="us-qf-ghost" href="' + esc(tel) + '" data-us-track="phone_click">Call ' + esc(b.phoneDisplay) + '</a>';
+  }
+
+  function wireCopy(n, text) {
+    var btn = n.querySelector('[data-us-copy]');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var done = function (ok) { btn.textContent = ok ? 'Copied' : 'Press Ctrl+C to copy'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'absolute';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(true);
+        } catch (_) { done(false); }
+      }
+    });
+  }
+
+  /* ---- e-mail delivered: say so, and say what happens next ---- */
+  function showSent(form, values) {
+    var b = B();
+    var n = stateNode(form);
+    n.className = 'us-qf-note us-qf-state us-qf-ok';
+    var who = values.name ? ', ' + esc(values.name.split(/\s+/)[0]) : '';
+    var back = values.email ? 'by phone or e-mail' : 'on the number you gave us';
+    var bits = [];
+    bits.push('<span class="us-qf-note-title">Sent &#8212; thank you' + who + '.</span>');
+    bits.push('<p>Your request is in the studio&#8217;s inbox. We price the car against the published list and come back to you ' +
+              back + ' with one exact figure.</p>');
+    var call = phoneAction(b);
+    if (call) bits.push('<p>In a hurry? Call the studio.</p><div class="us-qf-actions">' + call + '</div>');
+    n.innerHTML = bits.join('');
+    n.focus();
+  }
+
+  /* ---- e-mail failed: keep the input, offer the phone and a copy ---- */
+  function showSendFailed(form, text) {
+    var b = B();
+    var n = stateNode(form);
+    n.className = 'us-qf-note us-qf-state us-qf-fail';
+    var bits = [];
+    bits.push('<span class="us-qf-note-title">That did not go through.</span>');
+    bits.push('<p>Your details are still in the form. Try again in a minute' +
+              (b.PHONE_LIVE && b.phoneDisplay ? ', or call the studio on ' + esc(b.phoneDisplay) : '') + '.</p>');
+    n.innerHTML = bits.join('') + '<div class="us-qf-actions">' + phoneAction(b) +
+      '<button type="button" class="us-qf-ghost" data-us-copy>Copy my details</button></div>';
+    wireCopy(n, text);
+    n.focus();
+  }
+
+  /* ---- POST to FormSubmit's AJAX endpoint. Resolves only on success:"true". ---- */
+  function sendByEmail(endpoint, values, extras, text) {
+    var payload = {
+      _subject: 'Quote request — ' + (values.service || 'website') + (values.vehicle ? ' · ' + values.vehicle : ''),
+      _template: 'table',
+      _captcha: 'false',
+      Name: values.name || '',
+      Phone: values.phone || '',
+      Email: values.email || '(not given)',
+      Car: values.vehicle || '',
+      Service: values.service || '',
+      Message: values.message || '(none)'
+    };
+    extras.forEach(function (x) { payload[x.label] = x.value; });
+    payload.Page = String(window.location.href).split('#')[0];
+    payload.Summary = text;
+    if (values.email) payload._replyto = values.email;
+
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, SEND_TIMEOUT_MS) : null;
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok || String(j && j.success) !== 'true') {
+          throw new Error((j && j.message) || ('HTTP ' + r.status));
+        }
+        return j;
+      });
+    }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+
+  /* Named controls the field spec does not know (the /reserve form's preferred
+     month, for one) still travel with the e-mail, under their visible label. */
+  function extraFields(form, map) {
+    var known = {};
+    Object.keys(map).forEach(function (k) { known[map[k].el.name] = true; });
+    var out = [];
+    toArray(form.querySelectorAll('input[name],select[name],textarea[name]')).forEach(function (el) {
+      if (known[el.name] || el.name === 'company' || el.name.charAt(0) === '_') return;
+      if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button') return;
+      if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
+      var v = el.tagName === 'SELECT' ? selectedServiceName(el) : (el.value || '').trim();
+      if (!v) return;
+      var lab = form.querySelector('label[for="' + el.id + '"]');
+      var label = lab ? lab.textContent.replace(/\(optional\)/i, '').trim() : el.name;
+      out.push({ label: label || el.name, value: v });
+    });
+    return out;
   }
 
   function showUndeliverable(form, text) {
@@ -360,16 +485,10 @@
     var n = stateNode(form);
     var bits = [];
     bits.push('<span class="us-qf-note-title">Nothing was sent &#8212; and we will not pretend it was.</span>');
-    bits.push('<p>Our direct line (WhatsApp, calls and texts) switches on in ' + esc(DIRECT_LINE_LABEL) +
-              '. Until then there is no inbox behind this form, so your message is still sitting right here with you.</p>');
-    var when = [];
-    if (b.openingSoftLabel) when.push('The studio opens <strong>' + esc(b.openingSoftLabel) + '</strong>' +
-      (b.city ? ' in ' + esc(b.city) + (b.region ? ', ' + esc(b.region) : '') : '') + '.');
-    if (b.openingFullLabel) when.push('Full paint protection film launches <strong>' + esc(b.openingFullLabel) + '</strong>.');
-    if (when.length) bits.push('<ul><li>' + when.join('</li><li>') + '</li></ul>');
-    bits.push('<p>Copy your details below and keep them &#8212; or follow the build on Instagram and message us the day the line opens.</p>');
+    bits.push('<p>There is no inbox behind this form right now, so your message is still sitting right here with you.' +
+              (b.PHONE_LIVE && b.phoneDisplay ? ' Call the studio on ' + esc(b.phoneDisplay) + ' instead.' : '') + '</p>');
 
-    var actions = '<div class="us-qf-actions">' +
+    var actions = '<div class="us-qf-actions">' + phoneAction(b) +
       '<button type="button" class="us-qf-ghost" data-us-copy>Copy my details</button>';
     if (b.instagram) {
       actions += '<a class="us-qf-ghost" href="' + esc(b.instagram) + '" target="_blank" rel="noopener">Instagram</a>';
@@ -377,29 +496,7 @@
     actions += '</div>';
 
     n.innerHTML = bits.join('') + actions;
-
-    var btn = n.querySelector('[data-us-copy]');
-    if (btn) {
-      btn.addEventListener('click', function () {
-        var done = function (ok) { btn.textContent = ok ? 'Copied' : 'Press Ctrl+C to copy'; };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-        } else {
-          try {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'absolute';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            done(true);
-          } catch (_) { done(false); }
-        }
-      });
-    }
+    wireCopy(n, text);
     n.focus();
   }
 
@@ -455,16 +552,16 @@
     /* 3-second minimum fill timer (7.3) */
     var startedAt = Date.now();
 
-    /* pre-flight honesty notice: no channel can receive this yet */
+    /* pre-flight honesty notice: only when no channel can receive this */
     var b = B();
-    var deliverable = !!(b.WHATSAPP_LIVE && typeof b.waHref === 'function' && b.waHref(''));
+    var deliverable = !!(b.FORM_LIVE && b.formEndpoint) ||
+                      !!(b.WHATSAPP_LIVE && typeof b.waHref === 'function' && b.waHref(''));
     if (!deliverable && !form.querySelector('[data-us-qf-notice]')) {
       var pre = document.createElement('div');
       pre.className = 'us-qf-note';
       pre.setAttribute('data-us-qf-notice', '');
       pre.innerHTML = '<span class="us-qf-note-title">Heads-up before you type</span>' +
-        '<p>Our direct line opens in ' + esc(DIRECT_LINE_LABEL) +
-        ', so nobody can answer this form yet. Fill it in to see exactly what we will need &#8212; ' +
+        '<p>Nobody can receive this form right now. Fill it in to see exactly what we will need &#8212; ' +
         'you can copy it and send it the moment we are reachable.</p>';
       form.insertBefore(pre, form.firstChild);
       /* Do not promise a quote the form cannot fetch. Only relabel a button we
@@ -486,8 +583,10 @@
       });
     });
 
+    var sending = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sending) return;
 
       /* honeypot — a bot filled a field no human can see. Do nothing. */
       if (hp && (hp.value || '').trim()) return;
@@ -515,6 +614,33 @@
       });
       var text = compose(values);
       var biz = B();
+
+      /* 1 · e-mail (the owner's chosen channel) */
+      if (biz.FORM_LIVE && biz.formEndpoint && typeof window.fetch === 'function') {
+        var submitBtn = form.querySelector('[type="submit"]');
+        var extras = extraFields(form, map);
+        sending = true;
+        form.setAttribute('aria-busy', 'true');
+        if (submitBtn) submitBtn.disabled = true;
+        var finish = function () {
+          sending = false;
+          form.removeAttribute('aria-busy');
+          if (submitBtn) submitBtn.disabled = false;
+        };
+        sendByEmail(biz.formEndpoint, values, extras, text).then(function () {
+          finish();
+          track('quote_submit', { service: values.service || '', delivery: 'email' });
+          showSent(form, values);
+          form.reset();
+          startedAt = Date.now();
+        }, function () {
+          finish();
+          track('quote_submit_failed', { service: values.service || '', delivery: 'email' });
+          showSendFailed(form, text);
+        });
+        return;
+      }
+
       var wa = (biz.WHATSAPP_LIVE && typeof biz.waHref === 'function') ? biz.waHref(text) : null;
 
       track('quote_submit', {
