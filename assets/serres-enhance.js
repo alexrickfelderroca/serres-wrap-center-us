@@ -255,7 +255,10 @@
   + '.srs-wa-float svg{width:32px;height:32px}'
   /* never let the bubble sit on top of the sticky bar */
   + '@media(max-width:760px){html.us-has-stickybar .srs-wa-float{'
-  +   'bottom:calc(56px + env(safe-area-inset-bottom) + 16px)}}'
+  +   'bottom:calc(56px + env(safe-area-inset-bottom) + 16px)}'
+  /* ...and when the bar already carries WhatsApp, the bubble is the same button twice,
+     floating over the content — the bar keeps it, the bubble goes (desktop keeps the bubble) */
+  +   'html.us-bar-has-wa .srs-wa-float{display:none}}'
   + '@media(prefers-reduced-motion:no-preference){.srs-wa-float{animation:srsPulse 2.6s ease-out infinite}}'
   + '@keyframes srsPulse{0%{box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 0 rgba(37,211,102,.45)}'
   +   '70%{box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 16px rgba(37,211,102,0)}'
@@ -480,6 +483,9 @@
     }).join('');
     document.body.appendChild(bar);
     document.documentElement.classList.add('us-has-stickybar');
+    if (items.some(function (it) { return it.key === 'wa'; })) {
+      document.documentElement.classList.add('us-bar-has-wa');
+    }
   }
 
   /* ===================================================================

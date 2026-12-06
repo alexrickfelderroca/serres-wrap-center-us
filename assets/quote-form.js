@@ -369,6 +369,14 @@
     return '<a class="us-qf-ghost" href="' + esc(tel) + '" data-us-track="phone_click">Call ' + esc(b.phoneDisplay) + '</a>';
   }
 
+  /* WhatsApp with the visitor's request already written in — the way out when the
+     e-mail path fails. Empty while WHATSAPP_LIVE is false. */
+  function waAction(b, text) {
+    var wa = (b.WHATSAPP_LIVE && typeof b.waHref === 'function') ? b.waHref(text) : null;
+    if (!wa) return '';
+    return '<a class="us-qf-ghost" href="' + esc(wa) + '" target="_blank" rel="noopener" data-us-track="whatsapp_click">Send it on WhatsApp</a>';
+  }
+
   function wireCopy(n, text) {
     var btn = n.querySelector('[data-us-copy]');
     if (!btn) return;
@@ -410,16 +418,18 @@
     n.focus();
   }
 
-  /* ---- e-mail failed: keep the input, offer the phone and a copy ---- */
+  /* ---- e-mail failed: keep the input, offer WhatsApp (prefilled), the phone and a copy ---- */
   function showSendFailed(form, text) {
     var b = B();
     var n = stateNode(form);
     n.className = 'us-qf-note us-qf-state us-qf-fail';
+    var wa = waAction(b, text);
     var bits = [];
     bits.push('<span class="us-qf-note-title">That did not go through.</span>');
-    bits.push('<p>Your details are still in the form. Try again in a minute' +
+    bits.push('<p>Your details are still in the form. ' +
+              (wa ? 'Send them on WhatsApp in one tap, try again in a minute' : 'Try again in a minute') +
               (b.PHONE_LIVE && b.phoneDisplay ? ', or call the studio on ' + esc(b.phoneDisplay) : '') + '.</p>');
-    n.innerHTML = bits.join('') + '<div class="us-qf-actions">' + phoneAction(b) +
+    n.innerHTML = bits.join('') + '<div class="us-qf-actions">' + wa + phoneAction(b) +
       '<button type="button" class="us-qf-ghost" data-us-copy>Copy my details</button></div>';
     wireCopy(n, text);
     n.focus();

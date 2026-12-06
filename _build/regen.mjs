@@ -823,8 +823,30 @@ function processPage(rel) {
   let src = raw.replace(/\r\n/g, '\n');
   src = insertMarkers(src, page);
   for (const name of regionNames(src)) src = setRegion(src, name, regionBody(name, page));
+  src = stampBindings(src);
 
   return { abs, rel, raw, out: src.replace(/\n/g, eol) };
+}
+
+/* Elements bound to business.js OUTSIDE a region (the contact page's data-cn-* binder).
+   The binder fixes them in the browser, but crawlers and no-JS visitors read the static
+   HTML — which is how an old phone number survived on /contact after business.js
+   changed (2026-12-06). This stamps the static copy from the same data, so --check
+   catches the drift:
+     <a data-cn-tel href>         -> B.telHref()
+     <a data-cn-wa href>          -> B.waHref(B.WA_TEXT)
+     <x data-cn-b="key">text</x>  -> B[key]   (leaf elements only; nested markup is left alone)
+   A null value is never stamped — the element keeps what it has and the binder hides it. */
+function stampBindings(src) {
+  const setHref = (tag, href) => href ? tag.replace(/\bhref="[^"]*"/, `href="${esc(href)}"`) : tag;
+  src = src.replace(/<a\b[^>]*\sdata-cn-tel\b[^>]*>/g, (tag) => setHref(tag, B.telHref()));
+  src = src.replace(/<a\b[^>]*\sdata-cn-wa\b[^>]*>/g, (tag) => setHref(tag, B.waHref(B.WA_TEXT)));
+  src = src.replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-cn-b="([A-Za-z]+)"[^>]*>)([^<]*)(<\/\2>)/g,
+    (m, open, _tag, key, _text, close) => {
+      const v = B[key];
+      return (typeof v === 'string' && v) ? open + esc(v) + close : m;
+    });
+  return src;
 }
 
 /* ========================================================================== */

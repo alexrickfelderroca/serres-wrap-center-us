@@ -37,15 +37,14 @@
   B.areaServed = ['Boca Raton', 'Delray Beach', 'Pompano Beach', 'Deerfield Beach', 'Fort Lauderdale'];
 
   /* ----------------------------------------------------------------- contact */
-  /* Studio line given by the owner on 2026-12-06 as "669814524" — a Spanish mobile;
-     the Spanish country code was CONFIRMED by the owner the same day. It is NOT the
-     Barcelona studio's number, which must never appear on this site
-     (_build/count-terms.js fails the build if it does).
-     TODO(owner): say whether a US number replaces it later. */
-  B.phoneE164   = '+34669814524';
-  B.phoneDisplay = '+34 669 81 45 24';
-  B.smsE164     = null;               // TODO(owner): texting a Spanish mobile from the US is an international SMS — left off
-  B.whatsappDigits = null;            // TODO(owner): digits only, no "+", e.g. "34669814524" — switches the WhatsApp buttons on
+  /* Studio line: the owner's US number (561 — Boca Raton), given on 2026-12-06 together
+     with "put a WhatsApp button to this number". It replaces the interim line set
+     earlier that day. The Barcelona studio's number must never appear on this site
+     (_build/count-terms.js fails the build if it does). */
+  B.phoneE164   = '+15614419059';
+  B.phoneDisplay = '(561) 441-9059';
+  B.smsE164     = null;               // TODO(owner): not asked for. Set to phoneE164 to add a "Text" button next to Call / WhatsApp
+  B.whatsappDigits = '15614419059';   // owner, 2026-12-06: WhatsApp on the studio line. Digits only, no "+"
   B.email       = null;               // public contact e-mail (footer, JSON-LD). Not published: the owner asked only for the form
 
   /* Quote-form delivery (owner, 2026-12-06): every quote form on the site e-mails this

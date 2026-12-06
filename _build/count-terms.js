@@ -9,9 +9,10 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 
-/* 2026-12-06: the US studio's own line is a Spanish mobile (+34, owner's number,
-   assets/business.js). It is blanked out of each line before the +34 terms run, so
-   those terms still catch any OTHER +34 number. The Barcelona studio's number gets a
+/* The studio's own line (assets/business.js) is blanked out of each line before the
+   +34 terms run, so those terms still catch any OTHER +34 number. Since 2026-12-06 the
+   line is a US number and the allowance blanks nothing, but it stays: the owner had an
+   interim Spanish line that day and may again. The Barcelona studio's number gets a
    term of its own, so it can never ride in under the allowance. */
 const BIZ = require(path.join(ROOT, 'assets', 'business.js'));
 const OWN_PHONE = [BIZ.phoneE164, BIZ.phoneDisplay, BIZ.whatsappDigits && 'wa.me/' + BIZ.whatsappDigits].filter(Boolean);

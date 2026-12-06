@@ -70,11 +70,16 @@ node _build/regen.mjs --check    # fail if a region was hand-edited
 is null. **A null never becomes an invented value** — the flag hides the UI instead.
 Fill the value and the UI appears; nothing else changes.
 
-**State since 2026-12-06: the studio is OPEN.** `PHONE_LIVE` and `FORM_LIVE` are true
-(owner's line, a Spanish mobile — see `assets/business.js`); SMS, WhatsApp, public e-mail
+**State since 2026-12-06: the studio is OPEN.** `PHONE_LIVE`, `WHATSAPP_LIVE` and
+`FORM_LIVE` are true — the owner's US line (561) 441-9059 is both the phone and the
+WhatsApp number (floating button, mobile bar, footer, contact page). SMS, public e-mail
 and the street address are still null. The pre-launch copy was flipped by
-`_build/us/60-now-open.js`. `count-terms.js` allows +34 only for the business.js phone and
-fails hard on the Barcelona studio's number.
+`_build/us/60-now-open.js`. `count-terms.js` allows +34 only for the business.js phone
+(none now) and fails hard on the Barcelona studio's number.
+
+The contact page's `data-cn-tel` / `data-cn-wa` / `data-cn-b` elements sit outside any
+region, so `regen.mjs` also stamps their static href/text from business.js
+(`stampBindings`) — a number change is still a one-file edit plus a regen.
 
 Quote-form delivery is **e-mail through FormSubmit** (`formEndpoint`, AJAX, no account):
 `assets/quote-form.js` treats only `success:"true"` as sent and otherwise shows a failure
