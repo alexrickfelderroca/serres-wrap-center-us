@@ -182,7 +182,7 @@
    },
    {
     "q": "Can I call SERRES right now?",
-    "a": "Yes. The studio line is {{business:phoneDisplay}}, {{business:hoursDisplay}}, and the same number is on WhatsApp. Prefer e-mail? The quote form on this page goes straight to the studio inbox."
+    "a": "Yes. The studio line is {{business:phoneDisplay}}, {{business:hoursDisplay}}, and the same number is on WhatsApp. Rather fill in a form? The quote form on this page goes straight to the studio."
    },
    {
     "q": "Where is the studio, and is it open?",

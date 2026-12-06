@@ -83,9 +83,17 @@ region, so `regen.mjs` also stamps their static href/text from business.js
 
 Quote-form delivery is **e-mail through FormSubmit** (`formEndpoint`, AJAX, no account):
 `assets/quote-form.js` treats only `success:"true"` as sent and otherwise shows a failure
-state with the phone. The endpoint must be activated once from the inbox after the first
-real submission (TODO.md §1). Never send a test submission to the real endpoint without the
-owner's OK — it e-mails the client. Mock `fetch` in the browser instead.
+state with "Send it on WhatsApp" (prefilled) and the phone. The endpoint must be activated
+once from the inbox after the first real submission (TODO.md §1). Never send a test
+submission to the real endpoint without the owner's OK — it e-mails the client. Mock
+`fetch` in the browser instead.
+
+**INTERIM since 2026-12-06:** formsubmit.co was unreachable, so the owner chose to send
+the forms straight to WhatsApp: `formViaWhatsApp = true` in business.js nulls
+`formEndpoint`, and every form opens WhatsApp with the request written in. Going back to
+e-mail is that one flag — the page copy ("goes straight to the studio") is true in both
+modes (`_build/us/62-form-channel-neutral.js`). Do not write "inbox"/"by e-mail" copy
+again while the flag exists.
 
 ## Design system
 

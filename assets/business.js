@@ -54,7 +54,13 @@
      failure state. TODO(owner): activate it, then optionally swap the address in
      formEndpoint for the random alias FormSubmit gives you, so the inbox is not in the page source. */
   B.formEmail    = 'serres.detailing@gmail.com';
-  B.formEndpoint = B.formEmail ? 'https://formsubmit.co/ajax/' + B.formEmail : null;
+  /* INTERIM (owner, 2026-12-06): formsubmit.co has been unreachable since the first test
+     send, so the owner chose "straight to WhatsApp" until it is back. While true, every
+     quote form opens WhatsApp with the request written in (FORM_LIVE is false).
+     TODO(owner): set to false once FormSubmit answers again — that is the whole switch
+     back to e-mail; the page copy is written to be true either way. */
+  B.formViaWhatsApp = true;
+  B.formEndpoint = (B.formEmail && !B.formViaWhatsApp) ? 'https://formsubmit.co/ajax/' + B.formEmail : null;
 
   /* Instagram: this is the VERIFIED Barcelona account. The spec guesses
      instagram.com/serreswrap, which is unconfirmed — an unverified handle would

@@ -490,6 +490,22 @@
     return out;
   }
 
+  /* ---- WhatsApp opened with the request written in: say what is left to do ----
+     Nothing has reached the studio yet — the visitor still has to press send inside
+     WhatsApp, so this never says "sent". The form keeps its values in case they come back. */
+  function showWhatsAppOpened(form, wa) {
+    var b = B();
+    var n = stateNode(form);
+    n.className = 'us-qf-note us-qf-state us-qf-ok';
+    var bits = [];
+    bits.push('<span class="us-qf-note-title">Almost there &#8212; press send in WhatsApp.</span>');
+    bits.push('<p>WhatsApp opened with your request already written in. It reaches the studio the moment you press send there.</p>');
+    n.innerHTML = bits.join('') + '<div class="us-qf-actions">' +
+      '<a class="us-qf-ghost" href="' + esc(wa) + '" target="_blank" rel="noopener" data-us-track="whatsapp_click">Open WhatsApp again</a>' +
+      phoneAction(b) + '</div>';
+    n.focus();
+  }
+
   function showUndeliverable(form, text) {
     var b = B();
     var n = stateNode(form);
@@ -623,6 +639,9 @@
           : (map[k].el.value || '').trim();
       });
       var text = compose(values);
+      /* page-specific fields (e.g. /reserve's preferred month) ride along in the text too,
+         so the WhatsApp message and "Copy my details" carry them, not only the e-mail */
+      extraFields(form, map).forEach(function (x) { text += '\n' + x.label + ': ' + x.value; });
       var biz = B();
 
       /* 1 · e-mail (the owner's chosen channel) */
@@ -660,8 +679,12 @@
 
       if (wa) {
         var w = null;
-        try { w = window.open(wa, '_blank', 'noopener'); } catch (_) {}
-        if (!w) window.location.href = wa;
+        /* No 'noopener' feature here: with it, window.open returns null even when the tab
+           DID open, and the fallback below then also navigated this page to WhatsApp. The
+           opener link is cut by hand instead. */
+        try { w = window.open(wa, '_blank'); if (w) w.opener = null; } catch (_) {}
+        if (!w) { window.location.href = wa; return; }
+        showWhatsAppOpened(form, wa);
         return;
       }
       /* No channel is live — say so plainly, keep the visitor's input. */
