@@ -62,11 +62,10 @@
   B.formViaWhatsApp = true;
   B.formEndpoint = (B.formEmail && !B.formViaWhatsApp) ? 'https://formsubmit.co/ajax/' + B.formEmail : null;
 
-  /* Instagram: this is the VERIFIED Barcelona account. The spec guesses
-     instagram.com/serreswrap, which is unconfirmed — an unverified handle would
-     ship as a broken link, so the real one is used until the owner decides.
-     TODO(owner): does the Boca Raton studio get its own IG account, or share this one? */
-  B.instagram = 'https://www.instagram.com/serres.wrap.center/';
+  /* Instagram: the Boca Raton studio's own account, given by the owner on 2026-12-06.
+     It replaces the Barcelona account (instagram.com/serres.wrap.center) used until then. */
+  B.instagram = 'https://www.instagram.com/serres.wrap.miami/';
+  B.instagramHandle = '@serres.wrap.miami';
   B.parentUrl = 'https://serreswrapcenter.es/';   // the Barcelona studio, referenced as sameAs / parentOrganization
 
   /* ------------------------------------------------------------------- hours */

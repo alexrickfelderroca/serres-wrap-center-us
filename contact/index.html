@@ -329,7 +329,7 @@
       "openingHours": "Mo-Sa 09:00-18:00",
       "telephone": "+15614419059",
       "sameAs": [
-        "https://www.instagram.com/serres.wrap.center/",
+        "https://www.instagram.com/serres.wrap.miami/",
         "https://serreswrapcenter.es/"
       ]
     },
@@ -618,16 +618,13 @@
     <div class="cn-chan-grid">
       <div class="cn-chan-copy reveal-up">
         <p>The studio line is live — call it during opening hours, or message the same number on WhatsApp. Rather fill in a form? The quote form on this page goes straight to the studio, and we answer with one exact figure.</p>
-        <p>Instagram is the Barcelona studio’s account, where the same hands and the same protocol have been documented car by car since 2023.</p>
+        <p>On Instagram the Boca Raton studio has its own account: <a class="cn-link" href="https://www.instagram.com/serres.wrap.miami/" data-cn-ig data-cn-b="instagramHandle" target="_blank" rel="noopener">@serres.wrap.miami</a>.</p>
         <div class="cn-chan-actions">
           <a class="btn" href="tel:+15614419059" data-cn-tel>Call the studio <span class="arr">→</span></a>
           <a class="btn ghost" href="https://wa.me/15614419059?text=Hi%20SERRES%20%E2%80%94%20I%E2%80%99d%20like%20a%20quote.%20My%20car%20is%20a%20" data-cn-wa data-us-track="whatsapp_click" target="_blank" rel="noopener">WhatsApp</a>
           <a class="btn ghost" href="#quote">Request a quote</a>
-          <a class="btn ghost" href="https://www.instagram.com/serres.wrap.center/" target="_blank" rel="noopener">Instagram</a>
+          <a class="btn ghost" href="https://www.instagram.com/serres.wrap.miami/" data-cn-ig target="_blank" rel="noopener">Instagram</a>
         </div>
-        <!-- The visible "TODO(owner)" note about Instagram was removed at the owner's request
-             (2026-12-06). The open question — own Boca Raton handle, or share the Barcelona
-             one — is still tracked in TODO.md item 10; the link lives in business.js. -->
       </div>
 
       <ul class="cn-dates reveal-up">
@@ -654,7 +651,7 @@
         <li class="cn-d-live">
           <span class="cn-d-what">Instagram</span>
           <span class="cn-d-when">Open now</span>
-          <span class="cn-d-note">Work in progress and finished cars, car by car.</span>
+          <span class="cn-d-note"><a class="cn-link" href="https://www.instagram.com/serres.wrap.miami/" data-cn-ig data-cn-b="instagramHandle" target="_blank" rel="noopener">@serres.wrap.miami</a> — the Boca Raton studio’s own account.</span>
         </li>
       </ul>
     </div>
@@ -794,7 +791,7 @@
         <div class="us-footer__links">
           <a class="us-footer__link" href="tel:+15614419059">(561) 441-9059</a>
           <a class="us-footer__link" href="https://wa.me/15614419059?text=Hi%20SERRES%20%E2%80%94%20I%E2%80%99d%20like%20a%20quote.%20My%20car%20is%20a%20" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="us-footer__link" href="https://www.instagram.com/serres.wrap.center/" target="_blank" rel="noopener">Instagram</a>
+          <a class="us-footer__link" href="https://www.instagram.com/serres.wrap.miami/" target="_blank" rel="noopener">Instagram</a>
           <a class="us-footer__link" href="../contact/">Contact</a>
         </div>
       </div>
@@ -855,6 +852,11 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   document.querySelectorAll('[data-cn-tel]').forEach(function(el){
     var h=(B.PHONE_LIVE&&typeof B.telHref==='function')?B.telHref():null;
+    if(h){if(el.getAttribute('href')!==h)el.setAttribute('href',h);}
+    else{(el.closest('li.cn-d-live')||el).hidden=true;}
+  });
+  document.querySelectorAll('[data-cn-ig]').forEach(function(el){
+    var h=(typeof B.instagram==='string'&&B.instagram)?B.instagram:null;
     if(h){if(el.getAttribute('href')!==h)el.setAttribute('href',h);}
     else{(el.closest('li.cn-d-live')||el).hidden=true;}
   });

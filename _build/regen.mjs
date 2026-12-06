@@ -841,6 +841,7 @@ function stampBindings(src) {
   const setHref = (tag, href) => href ? tag.replace(/\bhref="[^"]*"/, `href="${esc(href)}"`) : tag;
   src = src.replace(/<a\b[^>]*\sdata-cn-tel\b[^>]*>/g, (tag) => setHref(tag, B.telHref()));
   src = src.replace(/<a\b[^>]*\sdata-cn-wa\b[^>]*>/g, (tag) => setHref(tag, B.waHref(B.WA_TEXT)));
+  src = src.replace(/<a\b[^>]*\sdata-cn-ig\b[^>]*>/g, (tag) => setHref(tag, B.instagram));
   src = src.replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-cn-b="([A-Za-z]+)"[^>]*>)([^<]*)(<\/\2>)/g,
     (m, open, _tag, key, _text, close) => {
       const v = B[key];
